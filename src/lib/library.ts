@@ -78,3 +78,28 @@ export type ListFilters = {
   collection?: string;
   sort?: 'saved' | 'installs' | 'stars' | 'name';
 };
+
+/** Find saved skills that look like the candidate, excluding the candidate itself. */
+export async function findDuplicates(candidate: {
+  id: string;
+  slug: string;
+  name: string;
+}): Promise<DuplicateCandidate[]> {
+  const { listLibraryItems } = await import('./db/queries');
+  const normalize = (value: string): string => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const name = normalize(candidate.name);
+  const entries = await listLibraryItems({});
+  return entries
+    .filter(({ item, facts }) => {
+      if (item.skillId === candidate.id) return false;
+      return facts.slug === candidate.slug || (Boolean(name) && normalize(facts.name) === name);
+    })
+    .map(({ item, facts }) => ({
+      skillId: item.skillId,
+      name: facts.name,
+      source: facts.source,
+      reason: (facts.slug === candidate.slug ? 'same-slug' : 'same-name') as
+        | 'same-slug'
+        | 'same-name',
+    }));
+}
