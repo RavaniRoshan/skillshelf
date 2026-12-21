@@ -6,6 +6,7 @@
     <title>SkillShelf</title>
     <meta name="description" content="A personal shelf for agent skills from skills.sh: save, tag, compare, and measure context." />
     <meta name="color-scheme" content="dark" />
+    <!-- the real shelf lives at ravaniroshan.github.io/skillshelf -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -21,18 +22,22 @@
           <pre class="mark" aria-hidden="true">┌────────────────────┐
 │     SKILLSHELF     │
 └────────────────────┘</pre>
-          <span class="meta">v1 · personal shelf</span>
+          <span class="meta">v1 · personal shelf<span class="tick" aria-hidden="true">▍</span></span>
         </header>
 
         <section class="hero">
-          <h1>A shelf for the skills you keep.</h1>
-          <p class="lede">
-            skills.sh publishes agent skills. SkillShelf remembers the ones worth returning to: tagged,
-            annotated, compared, and measured against your context budget.
-          </p>
+          <div class="headline">
+            <h1 aria-label="A shelf for the skills you keep.">
+              <span class="decode" aria-hidden="true">A shelf for the skills you keep.</span><span class="caret" aria-hidden="true"></span>
+            </h1>
+            <p class="lede">
+              skills.sh publishes agent skills. SkillShelf remembers the ones worth returning to: tagged,
+              annotated, compared, and measured against your context budget.
+            </p>
+          </div>
 
           <div class="receipt" role="img" aria-label="Example shelf receipt with three skills totalling 2,867 context tokens">
-            <div class="receipt-head"><span>shelf.receipt</span><span>3 skills</span></div>
+            <div class="receipt-head"><span>shelf.receipt</span><span>no. 001</span></div>
             <div class="rows">
               <div class="row">
                 <span class="dot dot-active"></span>
@@ -59,11 +64,16 @@
                 <span class="tokens">—</span>
               </div>
             </div>
+            <div class="perf" aria-hidden="true"></div>
             <div class="receipt-foot"><span>context</span><span class="tokens-strong">2,867 tokens</span></div>
+            <div class="stub" aria-hidden="true">
+              <span class="barcode">▌▐▐▌▌▐▐▐▌▐▌▌▐▌▐▐▌▌▐▐▌▐▌▌▐▐▌▌▐</span>
+              <span class="serial">skills.sh · one owner, one shelf</span>
+            </div>
           </div>
 
           <div class="actions">
-            <a class="btn btn-primary" href="__APP_URL__/library">Open the shelf <span aria-hidden="true">→</span></a>
+            <a class="btn btn-primary" href="__APP_URL__/library">Open the shelf <span class="arrow" aria-hidden="true">→</span></a>
             <a class="btn btn-outline" href="https://github.com/RavaniRoshan/skillshelf">
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
               GitHub
@@ -77,5 +87,44 @@
         </footer>
       </div>
     </main>
+
+    <script type="module">
+      import { animate, stagger } from 'https://cdn.jsdelivr.net/npm/motion@12/+esm';
+
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce) {
+        const decode = document.querySelector('.decode');
+        const final = decode.textContent;
+        const glyphs = '#*+-/<>[]{}_=';
+        animate(0, 1, {
+          duration: 1,
+          ease: [0.16, 1, 0.3, 1],
+          onUpdate: (progress) => {
+            const shown = Math.floor(progress * final.length);
+            decode.textContent =
+              final.slice(0, shown) +
+              final.slice(shown).replace(/[^\s]/g, () => glyphs[Math.floor(Math.random() * glyphs.length)]);
+          },
+          onComplete: () => {
+            decode.textContent = final;
+          },
+        });
+
+        animate(
+          '.row',
+          { opacity: [0, 1], transform: ['translateY(5px)', 'translateY(0)'] },
+          { duration: 0.35, delay: stagger(0.08, { startDelay: 0.25 }) },
+        );
+
+        const total = document.querySelector('.tokens-strong');
+        animate(0, 2867, {
+          duration: 1.1,
+          delay: 0.45,
+          onUpdate: (value) => {
+            total.textContent = Math.round(value).toLocaleString() + ' tokens';
+          },
+        });
+      }
+    </script>
   </body>
 </html>
