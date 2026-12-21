@@ -11,6 +11,7 @@ import { facts } from './fixtures';
 vi.mock('@/lib/auth', () => ({ auth: vi.fn(async () => ({ user: { name: 'shiva' } })) }));
 vi.mock('@/lib/skill-source', () => ({ fetchSkillFacts: vi.fn() }));
 vi.mock('@/lib/github', () => ({ fetchGithubFacts: vi.fn(async () => ({})) }));
+vi.mock('@/lib/github', () => ({ fetchGithubFacts: vi.fn(async () => ({})) }));
 
 const id = 'anthropics/skills/frontend-design';
 const context = { params: Promise.resolve({ id: id.split('/') }) };
@@ -69,6 +70,17 @@ describe('refresh', () => {
     expect(failed).toHaveLength(1);
     expect((await getSkill(id))?.installs).toBe(5);
     expect((await getSkill(id))?.lastSyncError).toMatch(/timeout/);
+  });
+
+  it('keeps cached facts when an upstream source returns no content', async () => {
+    await upsertSkill(facts({ installs: 5, stars: 7, skillMd: 'cached body', skillMdBytes: 100 }));
+    vi.mocked(fetchSkillFacts).mockResolvedValue(
+      facts({ installs: null, stars: null, skillMd: null, skillMdBytes: null }),
+    );
+    const result = await refresh([id]);
+    expect(result.refreshed).toBe(1);
+    const stored = await getSkill(id);
+    expect(stored).toMatchObject({ installs: 5, stars: 7, skillMd: 'cached body', skillMdBytes: 100 });
   });
 
   it('clears the sync error after a successful refresh', async () => {

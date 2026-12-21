@@ -27,13 +27,20 @@ export function DetailPanel({ item, collections }: { item: LibraryItem; collecti
   const [notes, setNotes] = useState(item.notes);
   const [savedNote, setSavedNote] = useState(true);
 
-  async function patch(update: ItemPatch) {
-    const response = await fetch(`/api/library/${item.skillId}`, {
-      method: 'PATCH',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(update),
-    });
-    if (response.ok) router.refresh();
+  async function patch(update: ItemPatch): Promise<boolean> {
+    try {
+      const response = await fetch(`/api/library/${item.skillId}`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(update),
+      });
+      if (!response.ok) throw new Error('Save failed');
+      router.refresh();
+      return true;
+    } catch {
+      toastManager.add({ title: 'Could not save your changes', type: 'error' });
+      return false;
+    }
   }
 
   return (
@@ -123,8 +130,8 @@ export function DetailPanel({ item, collections }: { item: LibraryItem; collecti
               setNotes(event.target.value);
               setSavedNote(false);
             }}
-            onBlur={() => {
-              void patch({ notes }).then(() => setSavedNote(true));
+            onBlur={async () => {
+              setSavedNote(await patch({ notes }));
             }}
           />
         </div>

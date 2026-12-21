@@ -97,8 +97,7 @@ function rowToCollection(row: CollectionRow): Collection {
 /** Insert or refresh cached upstream facts; owner fields live elsewhere. */
 export async function upsertSkill(facts: SkillFacts): Promise<void> {
   if (!db) {
-    const previous = memory.skills.get(facts.id);
-    memory.skills.set(facts.id, { ...facts, lastSyncError: previous?.lastSyncError ?? null });
+    memory.skills.set(facts.id, { ...facts, lastSyncError: null });
     return;
   }
   const values = factsToRow(facts);

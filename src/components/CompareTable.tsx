@@ -55,7 +55,7 @@ export function CompareTable({ initial }: { initial: CompareColumn[] }) {
       if (!response.ok) throw new Error(body.error ?? 'Could not resolve skill');
       const facts = body.facts as SkillFacts;
       const ref = parseSkillRef(facts.id);
-      setColumns((current) => [...current, { facts, item: null, ref }]);
+      setColumns((current) => [...current, { facts, item: (body.item ?? null) as LibraryItem | null, ref }]);
       setInput('');
     } catch (error) {
       toastManager.add({ title: error instanceof Error ? error.message : 'Could not resolve skill' });
@@ -81,19 +81,17 @@ export function CompareTable({ initial }: { initial: CompareColumn[] }) {
     return new Set(values).size > 1;
   };
 
-  if (columns.length < 2) {
-    return (
-      <Empty className="border border-border bg-card">
-        <EmptyHeader>
-          <EmptyTitle>Compare needs two skills.</EmptyTitle>
-          <EmptyDescription>Pick skills from the library or paste a skills.sh URL below.</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button onClick={() => router.push('/')}>Back to library</Button>
-        </EmptyContent>
-      </Empty>
-    );
-  }
+  const empty = (
+    <Empty className="border border-border bg-card">
+      <EmptyHeader>
+        <EmptyTitle>Compare needs two skills.</EmptyTitle>
+        <EmptyDescription>Pick skills from the library or paste a skills.sh URL below.</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button onClick={() => router.push('/')}>Back to library</Button>
+      </EmptyContent>
+    </Empty>
+  );
 
   let lastGroup = '';
   return (
@@ -115,6 +113,7 @@ export function CompareTable({ initial }: { initial: CompareColumn[] }) {
         </InputGroupButton>
       </InputGroup>
 
+      {columns.length < 2 ? empty : (
       <Table variant="card">
         <TableHeader>
           <TableRow>
@@ -178,6 +177,7 @@ export function CompareTable({ initial }: { initial: CompareColumn[] }) {
           })}
         </TableBody>
       </Table>
+      )}
     </div>
   );
 }

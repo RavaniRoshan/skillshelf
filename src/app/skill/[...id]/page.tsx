@@ -42,15 +42,16 @@ export default async function SkillDetailPage({ params }: { params: Promise<{ id
   ]);
 
   let facts: SkillFacts | null = stored;
-  let syncFailed = false;
+  let warning: string | null = stored?.lastSyncError ?? null;
   if (facts && isStale(facts)) {
     try {
       const fresh = await resolveFacts(ref);
       await upsertSkill(fresh);
       await setSyncError(skillId, null);
       facts = fresh;
+      warning = null;
     } catch (error) {
-      syncFailed = true;
+      warning = 'Could not reach skills.sh. Showing the last synced facts.';
       await setSyncError(skillId, error instanceof Error ? error.message : 'Refresh failed');
     }
   }
@@ -62,6 +63,8 @@ export default async function SkillDetailPage({ params }: { params: Promise<{ id
     }
   }
 
+  const latest = await getSkill(skillId);
+  if (latest?.lastSyncError && !warning) warning = latest.lastSyncError;
   const context = estimateContextSize([{ id: facts.id, skillMdBytes: facts.skillMdBytes }]);
   const commands = {
     opencode: installCommand(ref, facts.installUrl, 'opencode'),
@@ -70,9 +73,9 @@ export default async function SkillDetailPage({ params }: { params: Promise<{ id
 
   return (
     <AppShell trail={['shelf', facts.name]} action={<RefreshButton id={skillId} />}>
-      {syncFailed ? (
-        <InfoBanner variant="warning" title="Could not reach skills.sh">
-          Showing the last synced facts from {new Date(facts.lastSyncedAt).toLocaleString()}.
+      {warning ? (
+        <InfoBanner variant="warning" title="Facts may be out of date">
+          {warning} Last synced {new Date(facts.lastSyncedAt).toLocaleString()}.
         </InfoBanner>
       ) : null}
       {!item ? (

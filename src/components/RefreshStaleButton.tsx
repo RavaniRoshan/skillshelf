@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { IconRefresh } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { toastManager } from '@/components/ui/toast';
 
 export function RefreshStaleButton() {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   return (
@@ -22,6 +24,7 @@ export function RefreshStaleButton() {
           toastManager.add({
             title: `Refreshed ${result.refreshed} skills. ${result.failed.length} failed.`,
           });
+          router.refresh();
         } catch {
           toastManager.add({ title: 'Could not refresh skills', type: 'error' });
         } finally {

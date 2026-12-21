@@ -209,7 +209,11 @@ export function LibraryView({ entries }: { entries: LibraryEntry[] }) {
         </TableHeader>
         <TableBody>
           {visible.map((entry, index) => (
-            <TableRow key={entry.item.skillId} className="h-10 hover:bg-accent">
+            <TableRow
+              key={entry.item.skillId}
+              className="h-10 cursor-pointer hover:bg-accent"
+              onClick={() => router.push(`/skill/${entry.item.skillId}`)}
+            >
               <TableCell onClick={(event) => event.stopPropagation()}>
                 <Checkbox
                   aria-label={`Select ${entry.facts.name} for comparison`}

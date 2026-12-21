@@ -55,6 +55,14 @@ describe('save flow', () => {
     expect(Array.isArray(body.duplicates)).toBe(true);
   });
 
+  it('includes the saved item in resolve results', async () => {
+    const id = 'anthropics/skills/frontend-design';
+    await POST(saveRequest(id));
+    await updateLibraryItem(id, { notes: 'keep' });
+    const res = await resolvePost(saveRequest(id));
+    expect((await res.json()).item).toMatchObject({ skillId: id, notes: 'keep' });
+  });
+
   it('lists saved items with filters', async () => {
     await POST(saveRequest('anthropics/skills/frontend-design'));
     const res = await libraryGet(new Request('http://x/api/library?status=want&q=design'));

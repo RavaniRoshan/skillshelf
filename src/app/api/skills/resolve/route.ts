@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
+import { getLibraryItem } from '@/lib/db/queries';
 import { findDuplicates } from '@/lib/library';
 import { resolveFacts } from '@/lib/resolve';
 import { InvalidSkillRefError, parseSkillRef } from '@/lib/skill-ref';
@@ -29,7 +30,11 @@ export async function POST(request: Request) {
 
   try {
     const facts = await resolveFacts(ref);
-    return NextResponse.json({ facts, duplicates: await findDuplicates(facts) });
+    return NextResponse.json({
+      facts,
+      item: await getLibraryItem(ref.id),
+      duplicates: await findDuplicates(facts),
+    });
   } catch (error) {
     return NextResponse.json(
       { error: 'Upstream unavailable', message: error instanceof Error ? error.message : 'Unknown error' },
