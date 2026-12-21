@@ -20,6 +20,7 @@ export default defineConfig({
       AUTH_GITHUB_ID: 'e2e-client',
       AUTH_GITHUB_SECRET: 'e2e-secret-value',
       APP_URL: 'http://localhost:3000',
+      ALLOW_MEMORY_STORE: '1',
     },
   },
 });

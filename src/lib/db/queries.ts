@@ -2,7 +2,7 @@ import { asc, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Collection, StoredSkill } from './types';
 import { db } from './index';
-import { memory } from './memory';
+import { memoryStore } from './memory';
 import { collections, libraryItems, skills } from './schema';
 import type {
   Audit,
@@ -97,7 +97,7 @@ function rowToCollection(row: CollectionRow): Collection {
 /** Insert or refresh cached upstream facts; owner fields live elsewhere. */
 export async function upsertSkill(facts: SkillFacts): Promise<void> {
   if (!db) {
-    memory.skills.set(facts.id, { ...facts, lastSyncError: null });
+    memoryStore().skills.set(facts.id, { ...facts, lastSyncError: null });
     return;
   }
   const values = factsToRow(facts);
@@ -108,7 +108,7 @@ export async function upsertSkill(facts: SkillFacts): Promise<void> {
 }
 
 export async function getSkill(skillId: string): Promise<StoredSkill | null> {
-  if (!db) return memory.skills.get(skillId) ?? null;
+  if (!db) return memoryStore().skills.get(skillId) ?? null;
   const rows = await db.select().from(skills).where(eq(skills.id, skillId)).limit(1);
   return rows[0] ? rowToFacts(rows[0]) : null;
 }
@@ -116,8 +116,8 @@ export async function getSkill(skillId: string): Promise<StoredSkill | null> {
 /** Record a refresh failure without touching cached facts. */
 export async function setSyncError(skillId: string, error: string | null): Promise<void> {
   if (!db) {
-    const stored = memory.skills.get(skillId);
-    if (stored) memory.skills.set(skillId, { ...stored, lastSyncError: error });
+    const stored = memoryStore().skills.get(skillId);
+    if (stored) memoryStore().skills.set(skillId, { ...stored, lastSyncError: error });
     return;
   }
   await db.update(skills).set({ lastSyncError: error }).where(eq(skills.id, skillId));
@@ -136,7 +136,7 @@ const saveSchema = z.object({
 export async function saveLibraryItem(input: SaveInput): Promise<LibraryItem> {
   const parsed = saveSchema.parse(input);
   if (!db) {
-    const existing = memory.items.get(parsed.skillId);
+    const existing = memoryStore().items.get(parsed.skillId);
     if (existing) return existing;
     const item: LibraryItem = {
       skillId: parsed.skillId,
@@ -147,7 +147,7 @@ export async function saveLibraryItem(input: SaveInput): Promise<LibraryItem> {
       collectionSlug: parsed.collectionSlug ?? null,
       savedAt: new Date().toISOString(),
     };
-    memory.items.set(item.skillId, item);
+    memoryStore().items.set(item.skillId, item);
     return item;
   }
 
@@ -167,7 +167,7 @@ export async function saveLibraryItem(input: SaveInput): Promise<LibraryItem> {
 }
 
 export async function getLibraryItem(skillId: string): Promise<LibraryItem | null> {
-  if (!db) return memory.items.get(skillId) ?? null;
+  if (!db) return memoryStore().items.get(skillId) ?? null;
   const rows = await db.select().from(libraryItems).where(eq(libraryItems.skillId, skillId)).limit(1);
   return rows[0] ? rowToItem(rows[0]) : null;
 }
@@ -183,10 +183,10 @@ const patchSchema = z.object({
 export async function updateLibraryItem(skillId: string, patch: ItemPatch): Promise<LibraryItem> {
   const values = patchSchema.parse(patch);
   if (!db) {
-    const current = memory.items.get(skillId);
+    const current = memoryStore().items.get(skillId);
     if (!current) throw new Error(`Library item not found: ${skillId}`);
     const updated = { ...current, ...values };
-    memory.items.set(skillId, updated);
+    memoryStore().items.set(skillId, updated);
     return updated;
   }
   const rows = await db
@@ -200,7 +200,7 @@ export async function updateLibraryItem(skillId: string, patch: ItemPatch): Prom
 
 export async function deleteLibraryItem(skillId: string): Promise<void> {
   if (!db) {
-    memory.items.delete(skillId);
+    memoryStore().items.delete(skillId);
     return;
   }
   await db.delete(libraryItems).where(eq(libraryItems.skillId, skillId));
@@ -243,8 +243,8 @@ function sortEntries(entries: LibraryEntry[], sort: ListFilters['sort']): Librar
 export async function listLibraryItems(filters: ListFilters = {}): Promise<LibraryEntry[]> {
   let entries: LibraryEntry[];
   if (!db) {
-    entries = [...memory.items.values()].flatMap((item) => {
-      const stored = memory.skills.get(item.skillId);
+    entries = [...memoryStore().items.values()].flatMap((item) => {
+      const stored = memoryStore().skills.get(item.skillId);
       return stored ? [{ item, facts: stored as SkillFacts }] : [];
     });
   } else {
@@ -262,7 +262,7 @@ export async function listLibraryItems(filters: ListFilters = {}): Promise<Libra
 }
 
 export async function listCollections(): Promise<Collection[]> {
-  if (!db) return [...memory.collections.values()].sort((a, b) => a.sortOrder - b.sortOrder);
+  if (!db) return [...memoryStore().collections.values()].sort((a, b) => a.sortOrder - b.sortOrder);
   const rows = await db.select().from(collections).orderBy(asc(collections.sortOrder));
   return rows.map(rowToCollection);
 }
@@ -278,9 +278,9 @@ export async function createCollection(name: string, color: string | null = null
   const slug = collectionSlug(name);
   if (!slug) throw new Error('Collection name must contain letters or numbers');
   if (!db) {
-    if (memory.collections.has(slug)) throw new Error(`Collection slug already exists: ${slug}`);
-    const collection = { slug, name, color, sortOrder: memory.collections.size };
-    memory.collections.set(slug, collection);
+    if (memoryStore().collections.has(slug)) throw new Error(`Collection slug already exists: ${slug}`);
+    const collection = { slug, name, color, sortOrder: memoryStore().collections.size };
+    memoryStore().collections.set(slug, collection);
     return collection;
   }
   const rows = await db
@@ -297,10 +297,10 @@ export async function updateCollection(
   patch: { name?: string; color?: string | null; sortOrder?: number },
 ): Promise<Collection> {
   if (!db) {
-    const current = memory.collections.get(slug);
+    const current = memoryStore().collections.get(slug);
     if (!current) throw new Error(`Collection not found: ${slug}`);
     const updated = { ...current, ...patch };
-    memory.collections.set(slug, updated);
+    memoryStore().collections.set(slug, updated);
     return updated;
   }
   const rows = await db.update(collections).set(patch).where(eq(collections.slug, slug)).returning();
@@ -310,9 +310,9 @@ export async function updateCollection(
 
 export async function deleteCollection(slug: string): Promise<void> {
   if (!db) {
-    memory.collections.delete(slug);
-    for (const [id, item] of memory.items) {
-      if (item.collectionSlug === slug) memory.items.set(id, { ...item, collectionSlug: null });
+    memoryStore().collections.delete(slug);
+    for (const [id, item] of memoryStore().items) {
+      if (item.collectionSlug === slug) memoryStore().items.set(id, { ...item, collectionSlug: null });
     }
     return;
   }
