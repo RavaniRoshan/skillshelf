@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SkillShelf
 
-## Getting Started
+A personal shelf for agent skills discovered on [skills.sh](https://skills.sh). Save a skill in one step, tag it, record an honest verdict, compare similar skills, and estimate how much context your active skills consume.
 
-First, run the development server:
+## Stack
+
+Next.js 15 App Router, React 19, Postgres with Drizzle, Auth.js v5 (GitHub), Tailwind CSS v4, and [Space UI](https://www.spaceui.one/) primitives installed as source through the shadcn registry. UI tokens live in `src/styles/theme.css`.
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fill in `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | for persistence | Postgres connection string. Without it the app uses an in-memory store that resets on restart. |
+| `AUTH_SECRET` | yes | Random string used to sign session JWTs. |
+| `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | yes | GitHub OAuth app credentials. |
+| `ALLOWED_GITHUB_LOGIN` | yes | Only this GitHub login may sign in. |
+| `VERCEL_OIDC_TOKEN` | no | Enables the documented skills.sh API; otherwise the app parses public pages. |
+| `GITHUB_TOKEN` | no | Raises GitHub API rate limits for enrichment. |
+| `APP_URL` | no | Origin used by the browser extension. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Generate and apply migrations, then start the app:
 
-## Learn More
+```bash
+npm run db:generate
+npm run db:migrate
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open `http://localhost:3000`. Anonymous visitors are redirected to `/sign-in`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tests
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm test          # Vitest unit and route tests
+npm run typecheck
+npm run build
+npx playwright install chromium   # first time only
+npm run test:e2e
+```
 
-## Deploy on Vercel
+## Browser extension
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Load `extension/` as an unpacked Chrome extension, set `APP_URL` in its options, then right-click a skills.sh page and choose **Save to SkillShelf**. See `extension/README.md`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Notes
+
+- The skills.sh API requires a Vercel OIDC bearer token; unauthenticated calls fall back to public page parsing (with GitHub enrichment when available).
+- Unknown facts stay `null` and render as a dash, never as zero.
+- Re-saving a skill refreshes cached facts but never overwrites notes, tags, status, verdict, or collection.
