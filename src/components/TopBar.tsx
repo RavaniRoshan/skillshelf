@@ -1,5 +1,6 @@
 'use client';
 
+import { Fragment } from 'react';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -18,10 +19,16 @@ export function TopBar({ trail, action }: { trail: string[]; action?: React.Reac
         <Breadcrumb className="font-mono text-xs">
           <BreadcrumbList>
             {trail.map((crumb, index) => (
-              <BreadcrumbItem key={crumb}>
-                {index < trail.length - 1 ? <BreadcrumbLink href="/library">{crumb}</BreadcrumbLink> : <BreadcrumbPage>{crumb}</BreadcrumbPage>}
+              <Fragment key={crumb}>
+                <BreadcrumbItem>
+                  {index < trail.length - 1 ? (
+                    <BreadcrumbLink href="/library">{crumb}</BreadcrumbLink>
+                  ) : (
+                    <BreadcrumbPage>{crumb}</BreadcrumbPage>
+                  )}
+                </BreadcrumbItem>
                 {index < trail.length - 1 ? <BreadcrumbSeparator /> : null}
-              </BreadcrumbItem>
+              </Fragment>
             ))}
           </BreadcrumbList>
         </Breadcrumb>
