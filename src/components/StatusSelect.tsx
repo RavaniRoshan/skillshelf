@@ -23,7 +23,7 @@ export function StatusSelect({
 }) {
   return (
     <Select value={value} onValueChange={(next) => onChange(next as Status)}>
-      <SelectTrigger aria-label={ariaLabel} className="w-32">
+      <SelectTrigger aria-label={ariaLabel} className="w-24 md:w-32">
         <StatusDot status={value} />
         <SelectValue />
       </SelectTrigger>

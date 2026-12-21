@@ -14,7 +14,7 @@ import {
 import type { Collection } from '@/lib/db/types';
 
 const LINKS = [
-  { href: '/', label: 'Library', icon: IconBookmark },
+  { href: '/library', label: 'Library', icon: IconBookmark },
   { href: '/save', label: 'Save', icon: IconPlus },
   { href: '/compare', label: 'Compare', icon: IconGitCompare },
   { href: '/settings', label: 'Settings', icon: IconSettings },
@@ -31,7 +31,7 @@ export function SidebarNav({ collections }: { collections: Collection[] }) {
             {LINKS.map(({ href, label, icon: Icon }) => (
               <SidebarMenuItem key={href}>
                 <SidebarMenuButton
-                  isActive={href === '/' ? pathname === '/' : pathname.startsWith(href)}
+                  isActive={pathname.startsWith(href)}
                   render={<Link href={href} />}
                   className={href === '/' ? 'relative before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-brand' : ''}
                 >
@@ -50,7 +50,7 @@ export function SidebarNav({ collections }: { collections: Collection[] }) {
             <SidebarMenu>
               {collections.map((collection) => (
                 <SidebarMenuItem key={collection.slug}>
-                  <SidebarMenuButton render={<Link href={`/?collection=${collection.slug}`} />}>
+                  <SidebarMenuButton render={<Link href={`/library?collection=${collection.slug}`} />}>
                     <span
                       aria-hidden="true"
                       className="size-2 rounded-full bg-brand"

@@ -196,14 +196,14 @@ export function LibraryView({ entries }: { entries: LibraryEntry[] }) {
       <Table>
         <TableHeader>
           <TableRow className="h-10">
-            <TableHead className="w-10"><span className="sr-only">Select</span></TableHead>
-            <TableHead className="w-8 font-mono text-xs">#</TableHead>
-            <TableHead>Skill</TableHead>
+            <TableHead className="hidden w-10 md:table-cell"><span className="sr-only">Select</span></TableHead>
+            <TableHead className="hidden w-8 font-mono text-xs md:table-cell">#</TableHead>
+            <TableHead className="w-full">Skill</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead>Tags</TableHead>
-            <TableHead className="text-right">Installs</TableHead>
-            <TableHead className="text-right">Stars</TableHead>
-            <TableHead>Saved</TableHead>
+            <TableHead className="hidden md:table-cell">Tags</TableHead>
+            <TableHead className="hidden text-right md:table-cell">Installs</TableHead>
+            <TableHead className="hidden text-right md:table-cell">Stars</TableHead>
+            <TableHead className="hidden md:table-cell">Saved</TableHead>
             <TableHead className="w-10"><span className="sr-only">Actions</span></TableHead>
           </TableRow>
         </TableHeader>
@@ -214,7 +214,7 @@ export function LibraryView({ entries }: { entries: LibraryEntry[] }) {
               className="h-10 cursor-pointer hover:bg-accent"
               onClick={() => router.push(`/skill/${entry.item.skillId}`)}
             >
-              <TableCell onClick={(event) => event.stopPropagation()}>
+              <TableCell className="hidden md:table-cell" onClick={(event) => event.stopPropagation()}>
                 <Checkbox
                   aria-label={`Select ${entry.facts.name} for comparison`}
                   checked={checked.includes(entry.item.skillId)}
@@ -226,10 +226,10 @@ export function LibraryView({ entries }: { entries: LibraryEntry[] }) {
                   }
                 />
               </TableCell>
-              <TableCell className="font-mono text-xs text-muted-foreground tabular-nums" aria-hidden="true">
+              <TableCell className="hidden font-mono text-xs text-muted-foreground tabular-nums md:table-cell" aria-hidden="true">
                 {String(index + 1).padStart(2, '0')}
               </TableCell>
-              <TableCell>
+              <TableCell className="max-w-0 w-full">
                 <ContextMenu>
                   <ContextMenuTrigger render={<span className="block cursor-pointer" />}>
                     <Link
@@ -251,7 +251,7 @@ export function LibraryView({ entries }: { entries: LibraryEntry[] }) {
                   aria-label={`Status for ${entry.facts.name}`}
                 />
               </TableCell>
-              <TableCell>
+              <TableCell className="hidden md:table-cell">
                 <div className="flex gap-1">
                   {entry.item.tags.slice(0, 3).map((tag) => (
                     <Badge key={tag} variant="secondary" size="sm">{tag}</Badge>
@@ -261,13 +261,13 @@ export function LibraryView({ entries }: { entries: LibraryEntry[] }) {
                   ) : null}
                 </div>
               </TableCell>
-              <TableCell className="text-right font-mono text-xs tabular-nums">
+              <TableCell className="hidden text-right font-mono text-xs tabular-nums md:table-cell">
                 {entry.facts.installs?.toLocaleString() ?? '—'}
               </TableCell>
-              <TableCell className="text-right font-mono text-xs tabular-nums">
+              <TableCell className="hidden text-right font-mono text-xs tabular-nums md:table-cell">
                 {entry.facts.stars?.toLocaleString() ?? '—'}
               </TableCell>
-              <TableCell className="font-mono text-xs text-muted-foreground">
+              <TableCell className="hidden font-mono text-xs text-muted-foreground md:table-cell">
                 <span className="inline-flex items-center gap-1.5">
                   {new Date(entry.item.savedAt).toLocaleDateString()}
                   {entry.facts.fetchedFrom && new Date(entry.facts.lastSyncedAt).getTime() < Date.now() - 86_400_000 ? (

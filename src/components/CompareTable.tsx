@@ -88,7 +88,7 @@ export function CompareTable({ initial }: { initial: CompareColumn[] }) {
         <EmptyDescription>Pick skills from the library or paste a skills.sh URL below.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button onClick={() => router.push('/')}>Back to library</Button>
+        <Button onClick={() => router.push('/library')}>Back to library</Button>
       </EmptyContent>
     </Empty>
   );

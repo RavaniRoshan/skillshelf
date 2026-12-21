@@ -2,6 +2,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { auth } from '@/lib/auth';
 
 export async function middleware(request: NextRequest) {
+  const isLanding = request.nextUrl.pathname === '/';
+  if (isLanding) return NextResponse.next();
+
   const session = await auth();
   if (session) return NextResponse.next();
 
