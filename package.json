@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx src/lib/db/migrate.ts"
+    "db:migrate": "tsx src/lib/db/migrate.ts",
+    "seed:preview": "node scripts/seed-preview.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
