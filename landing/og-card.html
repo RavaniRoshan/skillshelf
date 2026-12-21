@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        width: 1200px; height: 630px; overflow: hidden;
+        background: #000; color: #ededed;
+        font-family: 'Geist', sans-serif;
+        display: flex; flex-direction: column; justify-content: space-between;
+        padding: 64px 72px;
+        background-image: radial-gradient(circle, rgb(255 255 255 / 7%) 1px, transparent 1px);
+        background-size: 24px 24px;
+      }
+      .top { display: flex; justify-content: space-between; align-items: flex-start; }
+      .mark { font-family: 'Geist Mono', monospace; font-size: 17px; line-height: 1.2; white-space: pre; }
+      .meta { font-family: 'Geist Mono', monospace; font-size: 14px; color: #a0a0a0; }
+      .meta b { display: inline-block; width: 8px; height: 15px; background: #0090ff; vertical-align: -2px; margin-left: 3px; }
+      h1 { font-size: 72px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.03; max-width: 15ch; }
+      .receipt { width: 520px; border: 1px solid #292929; border-radius: 12px; background: #1a1a1a; font-family: 'Geist Mono', monospace; font-size: 14px; }
+      .row { display: flex; justify-content: space-between; gap: 16px; white-space: nowrap; padding: 10px 18px; border-bottom: 1px solid #292929; color: #a0a0a0; }
+      .row span:first-child { color: #ededed; }
+      .foot { display: flex; justify-content: space-between; font-family: 'Geist Mono', monospace; font-size: 14px; color: #a0a0a0; padding-top: 20px; border-top: 1px solid #292929; }
+      .bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; }
+      .dot { color: #00ca52; }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <div class="mark">┌────────────────────┐
+│     SKILLSHELF     │
+└────────────────────┘</div>
+      <div class="meta">v1 · personal shelf<b></b></div>
+    </div>
+    <div class="bottom">
+      <h1>A shelf for the skills you keep.</h1>
+      <div class="receipt">
+        <div class="row"><span>frontend-design</span><span><span class="dot">●</span> active · 2,348</span></div>
+        <div class="row"><span>web-design-guidelines</span><span><span style="color:#ffb200">●</span> trying · 1,102</span></div>
+        <div class="row" style="border-bottom:0"><span>code-review</span><span>● want · —</span></div>
+      </div>
+    </div>
+    <div class="foot"><span>ravaniroshan.github.io/skillshelf</span><span>one owner, one shelf</span></div>
+  </body>
+</html>
