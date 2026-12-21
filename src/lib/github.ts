@@ -52,6 +52,7 @@ export async function fetchGithubFacts(ref: SkillRef): Promise<Partial<SkillFact
       facts.skillMd = content;
       facts.skillMdBytes = Buffer.byteLength(content, 'utf8');
       const { name, description } = parseSkillMd(content);
+      if (name) facts.name = name;
       if (description) facts.description = description;
       facts.audits = [] as Audit[];
       break;
