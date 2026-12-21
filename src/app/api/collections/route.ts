@@ -5,7 +5,7 @@ import { createCollection, listCollections } from '@/lib/db/queries';
 
 const bodySchema = z.object({ name: z.string().min(1), color: z.string().nullable().optional() });
 
-export async function GET() {
+export async function GET(_request?: Request) {
   if (!(await auth())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   return NextResponse.json({ collections: await listCollections() });
 }
