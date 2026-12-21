@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { formatCount } from '@/lib/format';
 import { useRouter } from 'next/navigation';
 import { IconPlus, IconX } from '@tabler/icons-react';
 import { Badge } from '@/components/ui/badge';
@@ -23,15 +24,15 @@ const ROWS: Row[] = [
   { group: 'Identity', label: 'name', value: (c) => c.facts.name },
   { group: 'Identity', label: 'id', value: (c) => c.facts.id },
   { group: 'Identity', label: 'source', value: (c) => c.facts.source },
-  { group: 'Traction', label: 'installs', value: (c) => c.facts.installs?.toLocaleString() ?? null },
-  { group: 'Traction', label: 'stars', value: (c) => c.facts.stars?.toLocaleString() ?? null },
+  { group: 'Traction', label: 'installs', value: (c) => (c.facts.installs === null ? null : formatCount(c.facts.installs)) },
+  { group: 'Traction', label: 'stars', value: (c) => (c.facts.stars === null ? null : formatCount(c.facts.stars)) },
   { group: 'Health', label: 'archived', value: (c) => (c.facts.archived === null ? null : String(c.facts.archived)) },
   { group: 'Health', label: 'last commit', value: (c) => c.facts.lastCommitAt?.slice(0, 10) ?? null },
   { group: 'Health', label: 'license', value: (c) => c.facts.license },
   { group: 'Your shelf', label: 'status', value: (c) => c.item?.status ?? null },
   { group: 'Your shelf', label: 'verdict', value: (c) => c.item?.verdict ?? null },
   { group: 'Your shelf', label: 'tags', value: (c) => c.item?.tags.join(', ') || null },
-  { group: 'Context', label: 'bytes', value: (c) => c.facts.skillMdBytes?.toLocaleString() ?? null },
+  { group: 'Context', label: 'bytes', value: (c) => (c.facts.skillMdBytes === null ? null : formatCount(c.facts.skillMdBytes)) },
   { group: 'Context', label: 'tokens', value: (c) => (c.facts.skillMdBytes === null ? null : String(Math.round(c.facts.skillMdBytes / 4))) },
   { group: 'Install', label: 'command', value: (c) => installCommand(c.ref, c.facts.installUrl, 'opencode') },
 ];

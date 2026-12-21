@@ -1,4 +1,5 @@
 import { Alert, AlertDescription, AlertIcon, AlertTitle } from '@/components/ui/alert';
+import { formatCount } from '@/lib/format';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardPanel, CardTitle } from '@/components/ui/card';
 import { Progress, ProgressIndicator, ProgressTrack } from '@/components/ui/progress';
@@ -18,8 +19,8 @@ export function ContextSizeCard({ entries }: { entries: LibraryEntry[] }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <CardTitle>Context size</CardTitle>
-            <p className="mt-1 font-mono text-2xl tabular-nums">{size.estimatedTokens.toLocaleString()}</p>
-            <p className="font-mono text-xs text-muted-foreground">estimated tokens · {size.totalBytes.toLocaleString()} bytes</p>
+            <p className="mt-1 font-mono text-2xl tabular-nums">{formatCount(size.estimatedTokens)}</p>
+            <p className="font-mono text-xs text-muted-foreground">estimated tokens · {formatCount(size.totalBytes)} bytes</p>
           </div>
           <Badge variant={size.complete ? 'success' : 'warning'}>{size.complete ? 'complete' : 'incomplete'}</Badge>
         </div>
@@ -38,7 +39,7 @@ export function ContextSizeCard({ entries }: { entries: LibraryEntry[] }) {
               <div className="flex justify-between gap-3 font-mono text-xs">
                 <span className="truncate">{facts.name}</span>
                 <span className="tabular-nums text-muted-foreground">
-                  {facts.skillMdBytes?.toLocaleString() ?? '—'}
+                  {formatCount(facts.skillMdBytes)}
                 </span>
               </div>
               <Progress value={facts.skillMdBytes ?? 0} max={largest} className="h-1.5">

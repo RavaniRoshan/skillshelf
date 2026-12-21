@@ -11,6 +11,7 @@ import { toastManager } from '@/components/ui/toast';
 import { FactRow } from '@/components/FactRow';
 import { InfoBanner } from '@/components/InfoBanner';
 import { PageHeader } from '@/components/PageHeader';
+import { formatCount, formatDate } from '@/lib/format';
 import type { DuplicateCandidate, SkillFacts, Status } from '@/lib/library';
 
 const STATUSES: Status[] = ['want', 'trying', 'active', 'archived'];
@@ -106,10 +107,10 @@ export function SavePreview({ initialInput = '' }: { initialInput?: string }) {
             <div className="space-y-4 border-t border-border pt-4">
               <FactRow label="Name" value={facts.name} />
               <FactRow label="Skill ID" value={facts.id} />
-              <FactRow label="Installs" value={facts.installs?.toLocaleString() ?? null} unknown={facts.installs === null} />
-              <FactRow label="Stars" value={facts.stars?.toLocaleString() ?? null} unknown={facts.stars === null} />
+              <FactRow label="Installs" value={(facts.installs === null ? null : formatCount(facts.installs))} unknown={facts.installs === null} />
+              <FactRow label="Stars" value={(facts.stars === null ? null : formatCount(facts.stars))} unknown={facts.stars === null} />
               <FactRow label="Description" value={facts.description} unknown={!facts.description} />
-              <FactRow label="First seen" value={facts.lastCommitAt ? new Date(facts.lastCommitAt).toLocaleDateString() : null} unknown={!facts.lastCommitAt} />
+              <FactRow label="First seen" value={facts.lastCommitAt ? formatDate(facts.lastCommitAt) : null} unknown={!facts.lastCommitAt} />
               {duplicates.length ? (
                 <InfoBanner
                   title="This looks familiar"

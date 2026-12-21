@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { formatCount } from '@/lib/format';
 import { AppShell } from '@/components/AppShell';
 import { LibraryView } from '@/components/LibraryView';
 import { RefreshStaleButton } from '@/components/RefreshStaleButton';
@@ -25,7 +26,7 @@ export default async function LibraryPage({
   const stats = [
     { label: 'skills', value: entries.length },
     { label: 'active', value: active.length },
-    { label: 'context tokens', value: context.estimatedTokens.toLocaleString() },
+    { label: 'context tokens', value: formatCount(context.estimatedTokens) },
     { label: 'stale', value: stale },
   ];
 

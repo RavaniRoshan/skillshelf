@@ -8,6 +8,7 @@ import { FactRow } from '@/components/FactRow';
 import { InfoBanner } from '@/components/InfoBanner';
 import { MonoId } from '@/components/MonoId';
 import { RefreshButton } from '@/components/RefreshButton';
+import { SkillMarkdown } from '@/components/SkillMarkdown';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardPanel, CardTitle } from '@/components/ui/card';
@@ -19,6 +20,7 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs';
 import { getLibraryItem, getSkill, listCollections, setSyncError, upsertSkill } from '@/lib/db/queries';
 import { estimateContextSize } from '@/lib/context-size';
 import { installCommand } from '@/lib/install-command';
+import { formatCount, formatDateTime } from '@/lib/format';
 import type { SkillFacts } from '@/lib/library';
 import { isStale } from '@/lib/refresh';
 import { resolveFacts } from '@/lib/resolve';
@@ -75,7 +77,7 @@ export default async function SkillDetailPage({ params }: { params: Promise<{ id
     <AppShell trail={['shelf', facts.name]} action={<RefreshButton id={skillId} />}>
       {warning ? (
         <InfoBanner variant="warning" title="Facts may be out of date">
-          {warning} Last synced {new Date(facts.lastSyncedAt).toLocaleString()}.
+          {warning} Last synced {formatDateTime(facts.lastSyncedAt)}.
         </InfoBanner>
       ) : null}
       {!item ? (
@@ -133,11 +135,11 @@ export default async function SkillDetailPage({ params }: { params: Promise<{ id
               <div className="flex flex-wrap gap-4 font-mono text-xs text-muted-foreground">
                 <span>{facts.skillMd?.split('\n').length ?? 0} lines</span>
                 <span>{facts.skillMdBytes ?? 0} bytes</span>
-                <span>{context.estimatedTokens.toLocaleString()} tokens</span>
+                <span>{formatCount(context.estimatedTokens)} tokens</span>
               </div>
               {facts.skillMd ? (
-                <ScrollArea className="max-h-[480px] rounded-lg border border-border bg-muted p-3">
-                  <pre className="font-mono text-xs leading-relaxed">{facts.skillMd}</pre>
+                <ScrollArea className="max-h-[480px] rounded-lg border border-border bg-card px-4">
+                  <SkillMarkdown content={facts.skillMd} />
                 </ScrollArea>
               ) : (
                 <InfoBanner variant="warning" title="SKILL.md is unavailable">
@@ -174,8 +176,8 @@ export default async function SkillDetailPage({ params }: { params: Promise<{ id
             </CollapsibleTrigger>
             <CollapsiblePanel className="space-y-1 pt-2">
               <FactRow label="Source" value={facts.source} />
-              <FactRow label="Installs" value={facts.installs?.toLocaleString() ?? null} unknown={facts.installs === null} />
-              <FactRow label="Stars" value={facts.stars?.toLocaleString() ?? null} unknown={facts.stars === null} />
+              <FactRow label="Installs" value={(facts.installs === null ? null : formatCount(facts.installs))} unknown={facts.installs === null} />
+              <FactRow label="Stars" value={(facts.stars === null ? null : formatCount(facts.stars))} unknown={facts.stars === null} />
               <FactRow label="License" value={facts.license} unknown={!facts.license} />
               <FactRow label="Archived" value={facts.archived === null ? null : String(facts.archived)} unknown={facts.archived === null} />
               <FactRow label="Fetched from" value={facts.fetchedFrom ?? 'unavailable'} />

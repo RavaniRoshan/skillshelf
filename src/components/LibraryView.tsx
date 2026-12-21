@@ -25,6 +25,7 @@ import { AsciiMark } from '@/components/AsciiMark';
 import { MonoId } from '@/components/MonoId';
 import { StatusSelect } from '@/components/StatusSelect';
 import { toastManager } from '@/components/ui/toast';
+import { formatCount, formatDate, formatDateTime } from '@/lib/format';
 import { installCommand } from '@/lib/install-command';
 import type { LibraryEntry, Status } from '@/lib/library';
 import { parseSkillRef } from '@/lib/skill-ref';
@@ -262,18 +263,18 @@ export function LibraryView({ entries }: { entries: LibraryEntry[] }) {
                 </div>
               </TableCell>
               <TableCell className="hidden text-right font-mono text-xs tabular-nums md:table-cell">
-                {entry.facts.installs?.toLocaleString() ?? '—'}
+                {formatCount(entry.facts.installs)}
               </TableCell>
               <TableCell className="hidden text-right font-mono text-xs tabular-nums md:table-cell">
-                {entry.facts.stars?.toLocaleString() ?? '—'}
+                {formatCount(entry.facts.stars)}
               </TableCell>
               <TableCell className="hidden font-mono text-xs text-muted-foreground md:table-cell">
                 <span className="inline-flex items-center gap-1.5">
-                  {new Date(entry.item.savedAt).toLocaleDateString()}
+                  {formatDate(entry.item.savedAt)}
                   {entry.facts.fetchedFrom && new Date(entry.facts.lastSyncedAt).getTime() < Date.now() - 86_400_000 ? (
                     <Tooltip>
                       <TooltipTrigger render={<span tabIndex={0} className="size-1.5 rounded-full bg-warning-foreground" />} />
-                      <TooltipPopup>Stale since {new Date(entry.facts.lastSyncedAt).toLocaleString()}</TooltipPopup>
+                      <TooltipPopup>Stale since {formatDateTime(entry.facts.lastSyncedAt)}</TooltipPopup>
                     </Tooltip>
                   ) : null}
                 </span>

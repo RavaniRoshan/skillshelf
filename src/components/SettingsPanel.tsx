@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { IconTrash } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,11 @@ export function SettingsPanel({ collections }: { collections: Collection[] }) {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ImportResult | null>(null);
   const [appUrl, setAppUrl] = useState('');
+  const [origin, setOrigin] = useState('');
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
 
   async function importLockfile() {
     setLoading(true);
@@ -168,11 +173,11 @@ export function SettingsPanel({ collections }: { collections: Collection[] }) {
           <Input
             value={appUrl}
             onChange={(event) => setAppUrl(event.target.value)}
-            placeholder={typeof window === 'undefined' ? 'https://your-shelf.example' : window.location.origin}
+            placeholder={origin || 'https://your-shelf.example'}
             aria-label="App URL"
             className="max-w-sm font-mono text-xs"
           />
-          <CopyButton value={appUrl || (typeof window === 'undefined' ? '' : window.location.origin)} />
+          <CopyButton value={appUrl || origin} />
         </div>
       </section>
     </div>

@@ -16,6 +16,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { toastManager } from '@/components/ui/toast';
 import { StatusSelect } from '@/components/StatusSelect';
+import { formatDate } from '@/lib/format';
 import { TagInput } from '@/components/TagInput';
 import type { Collection } from '@/lib/db/types';
 import type { ItemPatch, LibraryItem, Verdict } from '@/lib/library';
@@ -144,7 +145,7 @@ export function DetailPanel({ item, collections }: { item: LibraryItem; collecti
 function FactDate({ value }: { value: string }) {
   return (
     <p className="font-mono text-xs text-muted-foreground">
-      saved {new Date(value).toLocaleDateString()}
+      saved {formatDate(value)}
     </p>
   );
 }
