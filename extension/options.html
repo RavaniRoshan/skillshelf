@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SkillShelf extension options</title>
+    <style>
+      body { font: 14px system-ui, sans-serif; background: #000; color: #ededed; padding: 20px; }
+      input { display: block; width: 100%; margin: 8px 0 16px; padding: 8px; background: #1a1a1a; color: #ededed; border: 1px solid #292929; border-radius: 8px; }
+      button { padding: 8px 14px; background: #ededed; color: #000; border: 0; border-radius: 8px; cursor: pointer; }
+      #status { margin-top: 12px; color: #a0a0a0; }
+    </style>
+  </head>
+  <body>
+    <label for="appUrl">SkillShelf URL</label>
+    <input id="appUrl" placeholder="http://localhost:3000" />
+    <button id="save">Save</button>
+    <p id="status"></p>
+    <script src="options.js"></script>
+  </body>
+</html>

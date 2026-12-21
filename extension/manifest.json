@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Save to SkillShelf",
+  "version": "1.0.0",
+  "description": "Save a skill from skills.sh to your SkillShelf library.",
+  "permissions": ["contextMenus", "storage"],
+  "background": { "service_worker": "background.js" },
+  "options_ui": { "page": "options.html", "open_in_tab": false },
+  "icons": {}
+}
