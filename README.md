@@ -35,6 +35,20 @@ npm run dev
 
 Open `http://localhost:3000`. Anonymous visitors are redirected to `/sign-in`.
 
+### GitHub sign-in
+
+1. Create a GitHub OAuth app at https://github.com/settings/developers.
+2. Set **Authorization callback URL** to `http://localhost:3000/api/auth/callback/github` (and add `https://your-domain/api/auth/callback/github` for production).
+3. Copy the client ID and client secret into `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET`.
+4. Set `ALLOWED_GITHUB_LOGIN` to your GitHub username. Every other account is denied with a clear message.
+
+Sessions are signed JWT cookies; GitHub access tokens are never stored.
+
+### Previewing without GitHub
+
+With `DEV_AUTH_BYPASS=1` and a valid `AUTH_SECRET`, the sign-in page shows **Preview as owner (dev only)**.
+It creates a local owner session so every page can be reviewed. The flag is ignored when `NODE_ENV=production`, so it can never open a deployed instance.
+
 ## Tests
 
 ```bash
