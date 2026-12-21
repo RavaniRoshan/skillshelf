@@ -22,6 +22,15 @@ test('shows the landing page publicly and gates the library', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Continue with GitHub' })).toBeVisible();
 });
 
+test('an invalid reference shows an inline error instead of crashing', async ({ page }) => {
+  await signInAsOwner(page);
+  await page.goto('/save');
+  await page.getByLabel('Skill URL or ID').fill('https://example.com/not-a-skill');
+  await page.getByRole('button', { name: 'Resolve' }).click();
+  await expect(page.getByText('Invalid skill reference')).toBeVisible();
+  await expect(page.getByLabel('Skill URL or ID')).toHaveValue('https://example.com/not-a-skill');
+});
+
 test('an owner imports a lockfile, finds the skill, and opens its detail page', async ({ page }) => {
   await signInAsOwner(page);
   await page.goto('/library');

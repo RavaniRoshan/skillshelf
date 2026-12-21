@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { IconLink } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardPanel } from '@/components/ui/card';
-import { FieldError } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { toastManager } from '@/components/ui/toast';
@@ -98,7 +97,11 @@ export function SavePreview({ initialInput = '' }: { initialInput?: string }) {
               Resolve
             </InputGroupButton>
           </InputGroup>
-          {error ? <FieldError>{error}</FieldError> : null}
+          {error ? (
+            <p role="alert" className="text-xs font-medium text-error-foreground">
+              {error}
+            </p>
+          ) : null}
           {facts ? (
             <div className="space-y-4 border-t border-border pt-4">
               <FactRow label="Name" value={facts.name} />
